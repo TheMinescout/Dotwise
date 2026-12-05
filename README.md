@@ -10,13 +10,15 @@ Built by [Minescout Studio](https://minescout.net/studio).
 
 - **Read the braille** — cells reveal one at a time at a speed you choose. Type what you read and press Enter. Score, streak, best, and accuracy are tracked and saved locally.
 - **Build the cell** — a print sign appears; tap the six dot positions to build its braille cell.
-- **Chart** — a filterable reference of every enabled sign. Tap any tile for an enlarged cell, dot numbers, name, and a "Practice this" shortcut.
+- **Chart** — a filterable reference of every enabled sign, following the drill set. Tap any tile for an enlarged cell, dot numbers, name, and a "Practice this" shortcut.
 - **Learn** — the six-dot cell, the letter-series pattern, Grade 1 vs Grade 2, and the numeric indicator.
+- **Drill set** — choose exactly which letters and numbers are in play. The drill and the chart both follow the selection.
 
 ## Controls
 
 - Grade 1 / Grade 2 switch
 - Category toggles: Letters (on by default), Numbers, Punctuation, Symbols, Contractions
+- Per-letter and per-number chips with All / None, so you can focus on a subset
 - Reveal speed and letter-word length sliders
 - Optional sound effects and a "Hear it" voice button
 

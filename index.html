@@ -107,6 +107,34 @@
           <p class="panel-foot" id="contraction-note">Contractions are part of Grade 2.</p>
         </section>
 
+        <section class="panel" id="drill-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Drill set</h2>
+            <span class="panel-note" id="drill-note">26 letters</span>
+          </div>
+          <div class="drill-block" id="letter-picker">
+            <div class="drill-head">
+              <span class="drill-label">Letters</span>
+              <span class="drill-actions">
+                <button type="button" class="mini-btn" data-pick="letters-all">All</button>
+                <button type="button" class="mini-btn" data-pick="letters-none">None</button>
+              </span>
+            </div>
+            <div class="chip-grid" id="letter-chips" role="group" aria-label="Letters to include"></div>
+          </div>
+          <div class="drill-block" id="number-picker" hidden>
+            <div class="drill-head">
+              <span class="drill-label">Numbers</span>
+              <span class="drill-actions">
+                <button type="button" class="mini-btn" data-pick="numbers-all">All</button>
+                <button type="button" class="mini-btn" data-pick="numbers-none">None</button>
+              </span>
+            </div>
+            <div class="chip-grid numbers" id="number-chips" role="group" aria-label="Numbers to include"></div>
+          </div>
+          <p class="panel-foot">Practice and the chart use only the selected signs.</p>
+        </section>
+
         <section class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Practice</h2>

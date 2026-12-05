@@ -10,6 +10,8 @@
 
   const STORAGE_KEY = 'dotwise-ueb-v1';
   const VIEWS = ['practice', 'chart', 'learn'];
+  const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  const NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
   const DEFAULT_SETTINGS = {
     grade: 1,
@@ -17,11 +19,21 @@
     mode: 'read',
     speed: 700,
     length: 3,
-    sound: false
+    sound: false,
+    letters: LETTERS.slice(),
+    numbers: NUMBERS.slice()
   };
   const DEFAULT_STATS = { score: 0, streak: 0, best: 0, answered: 0 };
 
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+  function sanitizeSelection(value, allowed) {
+    if (!Array.isArray(value)) return allowed.slice();
+    const out = [];
+    value.forEach((v) => { if (allowed.indexOf(v) !== -1 && out.indexOf(v) === -1) out.push(v); });
+    out.sort((a, b) => allowed.indexOf(a) - allowed.indexOf(b));
+    return out;
+  }
 
   /* ------------------------------------------------------------ state */
   let settings = loadSettings();
@@ -48,6 +60,8 @@
     merged.speed = clamp(Number(merged.speed) || DEFAULT_SETTINGS.speed, 150, 2000);
     merged.length = clamp(Number(merged.length) || DEFAULT_SETTINGS.length, 1, 6);
     merged.sound = !!merged.sound;
+    merged.letters = sanitizeSelection(raw.letters, LETTERS);
+    merged.numbers = sanitizeSelection(raw.numbers, NUMBERS);
     if (merged.grade === 1) merged.categories.contractions = false;
     if (!Object.keys(merged.categories).some((k) => merged.categories[k])) merged.categories.letters = true;
     return merged;
@@ -154,9 +168,21 @@
     return UEB.groups.filter((g) => g.grade <= settings.grade && settings.categories[g.category]);
   }
 
+  function isSelected(it, g) {
+    if (g.category === 'letters') return settings.letters.indexOf(it.label) !== -1;
+    if (g.category === 'numbers') return settings.numbers.indexOf(it.label) !== -1;
+    return true;
+  }
+
+  function activeGroups() {
+    return enabledGroups()
+      .map((g) => Object.assign({}, g, { items: g.items.filter((it) => isSelected(it, g)) }))
+      .filter((g) => g.items.length);
+  }
+
   function enabledEntries() {
     const out = [];
-    enabledGroups().forEach((g) => {
+    activeGroups().forEach((g) => {
       g.items.forEach((it) => out.push(Object.assign({}, it, {
         group: g, category: g.category, groupTitle: g.title, grade: g.grade
       })));
@@ -231,6 +257,7 @@
         if (tip) tip.innerHTML = '<span class="kbd">Enter</span> checks your answer, then moves to the next sign.';
       }
     }
+    renderDrillSet();
   }
 
   function updateRangeFill(input) {
@@ -239,6 +266,60 @@
     const val = Number(input.value);
     const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
     input.style.setProperty('--fill', pct + '%');
+  }
+
+  function renderDrillSet() {
+    const panel = $('#drill-panel');
+    if (!panel) return;
+    const showLetters = !!settings.categories.letters;
+    const showNumbers = !!settings.categories.numbers;
+    panel.hidden = !showLetters && !showNumbers;
+
+    const lp = $('#letter-picker');
+    if (lp) lp.hidden = !showLetters;
+    const np = $('#number-picker');
+    if (np) np.hidden = !showNumbers;
+
+    const note = $('#drill-note');
+    if (note) {
+      const parts = [];
+      if (showLetters) parts.push(settings.letters.length + (settings.letters.length === 1 ? ' letter' : ' letters'));
+      if (showNumbers) parts.push(settings.numbers.length + (settings.numbers.length === 1 ? ' number' : ' numbers'));
+      note.textContent = parts.join(' \u00b7 ');
+    }
+
+    const lc = $('#letter-chips');
+    if (lc) {
+      if (!lc.children.length) LETTERS.forEach((ch) => lc.appendChild(letterChip(ch, false)));
+      $$('.letter-chip[data-letter]', lc).forEach((b) => {
+        const on = settings.letters.indexOf(b.dataset.letter) !== -1;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    const nc = $('#number-chips');
+    if (nc) {
+      if (!nc.children.length) NUMBERS.forEach((d) => nc.appendChild(letterChip(d, true)));
+      $$('.letter-chip[data-number]', nc).forEach((b) => {
+        const on = settings.numbers.indexOf(b.dataset.number) !== -1;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+  }
+
+  function letterChip(value, isNumber) {
+    const on = isNumber ? settings.numbers.indexOf(value) !== -1 : settings.letters.indexOf(value) !== -1;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'letter-chip' + (on ? ' is-on' : '');
+    if (isNumber) b.dataset.number = value;
+    else b.dataset.letter = value;
+    b.textContent = value;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', (isNumber ? 'Number ' : 'Letter ') + value.toUpperCase());
+    return b;
   }
 
   /* ------------------------------------------------------------ views */
@@ -273,11 +354,14 @@
     const chart = $('#chart');
     if (!chart) return;
     chart.innerHTML = '';
-    const groups = enabledGroups();
+    const groups = activeGroups();
     if (!groups.length) {
+      const anyCategory = Object.keys(settings.categories).some((k) => settings.categories[k]);
       const empty = document.createElement('div');
       empty.className = 'chart-empty';
-      empty.innerHTML = '<strong>Nothing selected</strong>Turn on a category in the settings panel to fill the chart.';
+      empty.innerHTML = anyCategory
+        ? '<strong>No signs selected</strong>Pick at least one letter or number in the Drill set.'
+        : '<strong>Nothing selected</strong>Turn on a category in the settings panel to fill the chart.';
       chart.appendChild(empty);
       return;
     }
@@ -451,7 +535,7 @@
 
   /* ------------------------------------------------------------ prompt generation */
   function generatePrompt(forced) {
-    const groups = enabledGroups();
+    const groups = activeGroups();
     const entries = enabledEntries();
 
     if (forced) {
@@ -463,7 +547,10 @@
       };
     }
 
-    if (!entries.length) return null;
+    if (!entries.length) {
+      const anyCategory = Object.keys(settings.categories).some((k) => settings.categories[k]);
+      return anyCategory ? { empty: true, reason: 'selection' } : null;
+    }
 
     if (settings.mode === 'build') {
       const single = entries.filter((e) => e.cells.length === 1 && e.category !== 'numbers');
@@ -478,13 +565,13 @@
     const lettersOn = !!settings.categories.letters;
     const activeCats = Object.keys(settings.categories).filter((k) => settings.categories[k]);
     const onlyLetters = activeCats.length === 1 && activeCats[0] === 'letters';
-    if (lettersOn && settings.length > 1 && (onlyLetters || Math.random() < 0.45)) {
+    if (lettersOn && settings.letters.length && settings.length > 1 && (onlyLetters || Math.random() < 0.45)) {
       const n = settings.length;
-      const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+      const pool = settings.letters;
       const cells = [];
       let answer = '';
       for (let i = 0; i < n; i++) {
-        const ch = alphabet[Math.floor(Math.random() * alphabet.length)];
+        const ch = pool[Math.floor(Math.random() * pool.length)];
         answer += ch;
         cells.push(letterDots[ch]);
       }
@@ -525,7 +612,9 @@
     div.className = 'empty-state';
     div.innerHTML = p && p.reason === 'build'
       ? '<strong>Build mode uses single-cell signs</strong>Turn on Letters, Punctuation, Symbols or Contractions, or switch to Read mode.'
-      : '<strong>Nothing selected</strong>Turn on a category in the settings panel to start practising.';
+      : p && p.reason === 'selection'
+        ? '<strong>No signs selected</strong>Pick at least one letter or number in the Drill set, or turn on another category.'
+        : '<strong>Nothing selected</strong>Turn on a category in the settings panel to start practising.';
     stage.appendChild(div);
     $('#build-wrap').hidden = true;
     $('#answer-area').hidden = true;
@@ -872,6 +961,35 @@
     save();
   }
 
+  function afterSelectionChange() {
+    applySettingsUI();
+    if (currentView === 'chart') renderChart();
+    newPrompt();
+    save();
+  }
+
+  function toggleLetter(ch) {
+    const i = settings.letters.indexOf(ch);
+    if (i === -1) settings.letters.push(ch);
+    else settings.letters.splice(i, 1);
+    settings.letters.sort();
+    afterSelectionChange();
+  }
+
+  function toggleNumber(d) {
+    const i = settings.numbers.indexOf(d);
+    if (i === -1) settings.numbers.push(d);
+    else settings.numbers.splice(i, 1);
+    settings.numbers.sort((a, b) => NUMBERS.indexOf(a) - NUMBERS.indexOf(b));
+    afterSelectionChange();
+  }
+
+  function setSelection(kind, all) {
+    if (kind === 'letters') settings.letters = all ? LETTERS.slice() : [];
+    else settings.numbers = all ? NUMBERS.slice() : [];
+    afterSelectionChange();
+  }
+
   /* ------------------------------------------------------------ events */
   function bindEvents() {
     $$('.tab').forEach((t) => t.addEventListener('click', () => setView(t.dataset.view)));
@@ -884,6 +1002,21 @@
     $$('.seg-btn[data-grade]').forEach((b) => b.addEventListener('click', () => setGrade(Number(b.dataset.grade))));
     $$('.seg-btn[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
     $$('.toggle[data-cat]').forEach((b) => b.addEventListener('click', () => toggleCategory(b.dataset.cat)));
+
+    const letterChips = $('#letter-chips');
+    if (letterChips) letterChips.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-letter]');
+      if (b) toggleLetter(b.dataset.letter);
+    });
+    const numberChips = $('#number-chips');
+    if (numberChips) numberChips.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-number]');
+      if (b) toggleNumber(b.dataset.number);
+    });
+    $$('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+      const parts = b.dataset.pick.split('-');
+      setSelection(parts[0], parts[1] === 'all');
+    }));
 
     const speed = $('#speed');
     if (speed) {
