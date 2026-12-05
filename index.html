@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dotwise — UEB Braille Reference &amp; Trainer</title>
+  <meta name="description" content="A calm, dark reference and trainer for Unified English Braille. Learn the letters, numbers, punctuation and Grade 2 contractions, then practise reading them.">
+  <meta name="theme-color" content="#0a0d12">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="dotFill" cx="36%" cy="30%" r="78%">
+        <stop offset="0%" stop-color="#fff1c9"/>
+        <stop offset="42%" stop-color="#f6c869"/>
+        <stop offset="100%" stop-color="#d3942a"/>
+      </radialGradient>
+      <filter id="dotShadow" x="-80%" y="-80%" width="260%" height="260%">
+        <feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#000" flood-opacity="0.55"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#practice" aria-label="Dotwise home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 30 42" width="26" height="36">
+          <circle cx="8" cy="9" r="3.1" class="bm on"/><circle cx="22" cy="9" r="3.1" class="bm on"/>
+          <circle cx="8" cy="21" r="3.1" class="bm on"/><circle cx="22" cy="21" r="3.1" class="bm"/>
+          <circle cx="8" cy="33" r="3.1" class="bm"/><circle cx="22" cy="33" r="3.1" class="bm on"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Dotwise</span>
+        <span class="brand-sub">Unified English Braille</span>
+      </span>
+    </a>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" id="tab-practice" role="tab" data-view="practice" aria-selected="true" aria-controls="view-practice">Practice</button>
+      <button class="tab" id="tab-chart" role="tab" data-view="chart" aria-selected="false" aria-controls="view-chart">Chart</button>
+      <button class="tab" id="tab-learn" role="tab" data-view="learn" aria-selected="false" aria-controls="view-learn">Learn</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="icon-btn settings-toggle" id="settings-toggle" aria-label="Open settings" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.1" fill="var(--surface)"/><circle cx="15" cy="12" r="2.1" fill="var(--surface)"/><circle cx="8" cy="17" r="2.1" fill="var(--surface)"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Settings">
+      <div class="sidebar-inner">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Grade</h2>
+            <span class="panel-note" id="grade-note">Uncontracted</span>
+          </div>
+          <div class="segmented" id="grade-switch" role="radiogroup" aria-label="Braille grade">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-btn is-active" data-grade="1" role="radio" aria-checked="true">
+              <span class="seg-main">Grade 1</span><span class="seg-sub">uncontracted</span>
+            </button>
+            <button class="seg-btn" data-grade="2" role="radio" aria-checked="false">
+              <span class="seg-main">Grade 2</span><span class="seg-sub">contracted</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Include</h2>
+            <span class="panel-note">tap to toggle</span>
+          </div>
+          <div class="toggles">
+            <button class="toggle is-on" data-cat="letters" aria-pressed="true">
+              <span class="toggle-label"><span class="toggle-dot" aria-hidden="true"></span>Letters</span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button class="toggle" data-cat="numbers" aria-pressed="false">
+              <span class="toggle-label"><span class="toggle-dot" aria-hidden="true"></span>Numbers</span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button class="toggle" data-cat="punctuation" aria-pressed="false">
+              <span class="toggle-label"><span class="toggle-dot" aria-hidden="true"></span>Punctuation</span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button class="toggle" data-cat="symbols" aria-pressed="false">
+              <span class="toggle-label"><span class="toggle-dot" aria-hidden="true"></span>Symbols</span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button class="toggle" data-cat="contractions" aria-pressed="false" data-grade-only="2">
+              <span class="toggle-label"><span class="toggle-dot" aria-hidden="true"></span>Contractions</span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+          <p class="panel-foot" id="contraction-note">Contractions are part of Grade 2.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Practice</h2>
+          </div>
+          <div class="segmented compact" id="mode-switch" role="radiogroup" aria-label="Practice mode">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-btn is-active" data-mode="read" role="radio" aria-checked="true">Read</button>
+            <button class="seg-btn" data-mode="build" role="radio" aria-checked="false">Build</button>
+          </div>
+
+          <label class="slider-row" for="speed">
+            <span class="slider-head"><span>Reveal speed</span><b id="speed-value">700 ms</b></span>
+            <input type="range" id="speed" min="150" max="2000" step="50" value="700">
+            <span class="slider-ends"><span>fast</span><span>slow</span></span>
+          </label>
+
+          <label class="slider-row" for="length">
+            <span class="slider-head"><span>Letter word length</span><b id="length-value">3</b></span>
+            <input type="range" id="length" min="1" max="6" step="1" value="3">
+            <span class="slider-ends"><span>1</span><span>6</span></span>
+          </label>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2 class="panel-title">Options</h2></div>
+          <button class="toggle" id="sound-toggle" aria-pressed="false">
+            <span class="toggle-label"><span class="toggle-dot" aria-hidden="true"></span>Sound</span>
+            <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+          </button>
+          <button class="ghost-btn full" id="reset-stats">Reset score</button>
+        </section>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="view" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+        <div class="view-head">
+          <div class="view-heading">
+            <p class="eyebrow">Practice</p>
+            <h1 class="view-title" id="practice-title">Read the braille</h1>
+            <p class="view-sub" id="practice-sub">Cells appear one at a time. Type what you read.</p>
+          </div>
+          <div class="stats" aria-label="Score">
+            <div class="stat"><span class="stat-num" id="stat-score">0</span><span class="stat-label">Score</span></div>
+            <div class="stat"><span class="stat-num" id="stat-streak">0</span><span class="stat-label">Streak</span></div>
+            <div class="stat"><span class="stat-num" id="stat-best">0</span><span class="stat-label">Best</span></div>
+            <div class="stat"><span class="stat-num" id="stat-acc">—</span><span class="stat-label">Accuracy</span></div>
+          </div>
+        </div>
+
+        <div class="stage card">
+          <div class="stage-top">
+            <div class="chips">
+              <span class="chip" id="prompt-category">Letters</span>
+              <span class="chip ghost" id="prompt-type">Grade 1</span>
+            </div>
+            <span class="stage-count" id="prompt-count"></span>
+          </div>
+
+          <div class="stage-body">
+            <div class="braille-stage" id="braille-stage" aria-live="polite"></div>
+
+            <div class="build-wrap" id="build-wrap" hidden>
+              <p class="build-eyebrow">Build this sign</p>
+              <div class="build-target" id="build-target"></div>
+              <div class="build-cell" id="build-cell" role="group" aria-label="Braille dot editor"></div>
+              <p class="build-help">Tap the six positions to raise dots, then check your cell.</p>
+            </div>
+
+            <div class="answer-area" id="answer-area">
+              <label class="sr-only" for="answer-input">Your answer</label>
+              <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type what you read…">
+              <button class="primary-btn" id="check-btn">Check</button>
+            </div>
+
+            <div class="build-tools" id="build-tools" hidden>
+              <button class="ghost-btn" id="build-clear">Clear</button>
+              <button class="primary-btn" id="build-check">Check</button>
+            </div>
+
+            <div class="result" id="result" aria-live="polite" hidden></div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="primary-btn" id="new-btn">New sign</button>
+            <button class="ghost-btn" id="replay-btn">Replay</button>
+            <button class="ghost-btn" id="reveal-btn">Reveal</button>
+          </div>
+        </div>
+
+        <p class="tip" id="practice-tip"><span class="kbd">Enter</span> checks your answer, then moves to the next sign.</p>
+      </section>
+
+      <section class="view" id="view-chart" role="tabpanel" aria-labelledby="tab-chart" hidden>
+        <div class="view-head">
+          <div class="view-heading">
+            <p class="eyebrow">Reference</p>
+            <h1 class="view-title">The chart</h1>
+            <p class="view-sub">Every sign the current filters allow. Tap a tile to enlarge it and see its dots.</p>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <section class="view" id="view-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+        <div class="view-head">
+          <div class="view-heading">
+            <p class="eyebrow">Learn</p>
+            <h1 class="view-title">How braille works</h1>
+            <p class="view-sub">Six dots, sixty-three patterns, one alphabet. Here is the shape of the system.</p>
+          </div>
+        </div>
+
+        <div class="learn-grid">
+          <article class="learn-card card span-2">
+            <h2>The six-dot cell</h2>
+            <div class="anatomy-row">
+              <div class="anatomy-cell" aria-hidden="true">
+                <span class="anatomy-dot">1</span><span class="anatomy-dot">4</span>
+                <span class="anatomy-dot">2</span><span class="anatomy-dot">5</span>
+                <span class="anatomy-dot">3</span><span class="anatomy-dot">6</span>
+              </div>
+              <div class="anatomy-copy">
+                <p>Every braille character is one cell with six dot positions, numbered down each column. Dots 1, 2 and 3 run down the left; dots 4, 5 and 6 run down the right.</p>
+                <p>That gives <strong>63 possible patterns</strong> (plus the empty cell). Each pattern can mean a letter, a number, a punctuation mark, or — in Grade 2 — a whole word.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="learn-card card span-2">
+            <h2>The letter series</h2>
+            <p class="learn-lead">The alphabet is built in three rows. Learn the first ten and the rest follow a pattern.</p>
+            <div class="series">
+              <div class="series-row">
+                <span class="series-tag">a–j</span>
+                <span class="series-cells" data-series="a-j"></span>
+                <span class="series-note">dots 1-2-4-5</span>
+              </div>
+              <div class="series-row">
+                <span class="series-tag">k–t</span>
+                <span class="series-cells" data-series="k-t"></span>
+                <span class="series-note">add dot 3</span>
+              </div>
+              <div class="series-row">
+                <span class="series-tag">u–z</span>
+                <span class="series-cells" data-series="u-z"></span>
+                <span class="series-note">add dots 3 &amp; 6</span>
+              </div>
+            </div>
+            <p class="learn-note">W is the exception: it uses dots 2-4-5-6 instead of following the pattern.</p>
+          </article>
+
+          <article class="learn-card card">
+            <h2>Grade 1</h2>
+            <p>Uncontracted braille spells every letter out. It is exact and unambiguous — the right place to start.</p>
+            <div class="example-cells" data-cells="2-3-4-5|1-2-5|1-5" data-labels="t,h,e"></div>
+            <p class="example-caption">“the” — three cells, one per letter.</p>
+          </article>
+
+          <article class="learn-card card">
+            <h2>Grade 2</h2>
+            <p>Contracted braille adds about 180 signs for common words and letter groups. Books and signs usually use it.</p>
+            <div class="example-cells" data-cells="2-3-4-6" data-labels="the"></div>
+            <p class="example-caption">“the” — a single cell, ⠮.</p>
+          </article>
+
+          <article class="learn-card card span-2">
+            <h2>Numbers</h2>
+            <div class="number-row">
+              <div class="number-demo" data-cells="3-4-5-6|1|1-2"></div>
+              <div>
+                <p>A <strong>numeric indicator</strong> (dots 3-4-5-6) turns the letters a to j into the digits 1 to 9 and 0. The indicator lasts until a space or a symbol ends the number.</p>
+                <p>So “12” is the indicator followed by the cells for a and b: <span class="inline-braille" data-cells="3-4-5-6|1|1-2"></span>.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="learn-card card span-2">
+            <h2>Useful indicators</h2>
+            <ul class="indicator-list">
+              <li><span class="inline-braille" data-cells="6"></span><span><strong>Capital</strong> — dot 6 before a letter. Double it for a whole word.</span></li>
+              <li><span class="inline-braille" data-cells="3-4-5-6"></span><span><strong>Numeric</strong> — dots 3-4-5-6 before digits.</span></li>
+              <li><span class="inline-braille" data-cells="5-6"></span><span><strong>Grade 1</strong> — dots 5-6 to read the next cell as a letter, not a contraction.</span></li>
+            </ul>
+          </article>
+
+          <article class="learn-card card span-2 learn-about">
+            <h2>About this trainer</h2>
+            <p>Dotwise is a visual reference and drill for Unified English Braille. It is built for sighted practice and for anyone who wants to understand how the code is put together — not a substitute for a certified braille transcription.</p>
+            <p class="learn-note">Dot patterns follow the Rules of Unified English Braille (ICEB) and were checked against the liblouis UEB tables.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span class="footer-left">Dotwise — a UEB braille reference &amp; trainer.</span>
+    <span class="footer-credit">Built by <a href="https://minescout.net/studio" target="_blank" rel="noopener">Minescout Studio</a></span>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="icon-btn modal-close" data-close aria-label="Close">&times;</button>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">Dotwise needs JavaScript to draw the braille cells and run the trainer.</p></noscript>
+
+  <script src="braille-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
